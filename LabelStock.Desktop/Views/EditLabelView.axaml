@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LabelStock.Desktop.ViewModels"
+             xmlns:views="using:LabelStock.Desktop.Views"
+             x:Class="LabelStock.Desktop.Views.EditLabelView"
+             x:DataType="vm:EditLabelViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="40" MaxWidth="880" Spacing="24">
+            <Border Classes="card" Padding="40">
+                <StackPanel Spacing="28">
+                    <TextBlock Text="Edit label" FontSize="36" FontWeight="Bold" />
+
+                    <views:LabelFormFields />
+
+                    <Grid ColumnDefinitions="*,16,Auto" Margin="0,8,0,0">
+                        <Button Classes="btn primary big" HorizontalAlignment="Stretch"
+                                Command="{Binding SaveCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <PathIcon Data="{DynamicResource IconCheck}" Width="28" Height="28" />
+                                <TextBlock Text="Save changes" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" Classes="btn secondary big"
+                                Command="{Binding CancelCommand}" Content="Cancel" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

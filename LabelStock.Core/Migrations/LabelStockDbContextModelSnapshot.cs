@@ -15,7 +15,7 @@ namespace LabelStock.Core.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
             modelBuilder.Entity("LabelStock.Core.Models.StockEntry", b =>
                 {
@@ -24,14 +24,27 @@ namespace LabelStock.Core.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Barcode")
-                        .IsRequired()
+                        .HasMaxLength(120)
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("BoxUnits")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("LabelName")
+                    b.Property<string>("Customer")
                         .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LabelId")
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("Locked")

@@ -17,7 +17,6 @@ public partial class MainWindowViewModel : ViewModelBase
         _backup = backup;
         _auth = auth;
 
-        // The Admin button is hidden while the admin screens are open.
         navigator.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(Navigator.Current))
@@ -32,7 +31,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public Navigator Navigator { get; }
 
-    public bool ShowAdminButton => Navigator.Current is not (AdminViewModel or AdminLoginViewModel or SetAdminPasswordViewModel);
+    public bool ShowAdminButton => Navigator.Current is not (AdminViewModel or AdminLoginViewModel or SetAdminPasswordViewModel or ChangePasswordViewModel);
 
     [ObservableProperty]
     private bool _backupOk;

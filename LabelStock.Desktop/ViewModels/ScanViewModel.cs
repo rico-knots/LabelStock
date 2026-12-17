@@ -7,10 +7,9 @@ using LabelStock.Desktop.Services;
 
 namespace LabelStock.Desktop.ViewModels;
 
-/// <summary>Screen 1: scan or type a barcode / name, and see the recently scanned labels.</summary>
+/// <summary>Screen 1: scan or type a barcode, ID or description, and see the recently scanned labels.</summary>
 public partial class ScanViewModel : ViewModelBase
 {
-    // A scanned code of at least this many digits that matches nothing is offered as a new label.
     private const int MinBarcodeLength = 6;
     private const string RecentHeader = "Recently scanned";
 

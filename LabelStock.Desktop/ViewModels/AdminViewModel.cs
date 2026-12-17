@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LabelStock.Core.Abstractions;
+using LabelStock.Dektop.Services;
 using LabelStock.Desktop.Services;
 
 namespace LabelStock.Desktop.ViewModels;
@@ -12,12 +14,18 @@ public partial class AdminViewModel : ViewModelBase
     private readonly ILabelService _labels;
     private readonly IBackupService _backup;
     private readonly Navigator _navigator;
+    private readonly IFileDialogService _fileDialogs;
+    private readonly IExportService _export;
+    private readonly ISettingStore _settingStore;
 
-    public AdminViewModel(ILabelService labels, IBackupService backup, Navigator navigator)
+    public AdminViewModel(ILabelService labels, IBackupService backup, Navigator navigator, IFileDialogService fileDialogs, IExportService export, ISettingStore settingStore)
     {
         _labels = labels;
         _backup = backup;
         _navigator = navigator;
+        _fileDialogs = fileDialogs;
+        _export = export;
+        _settingStore = settingStore;
 
         RefreshBackup();
         _ = LoadRowsAsync();
@@ -55,7 +63,7 @@ public partial class AdminViewModel : ViewModelBase
     public bool HasPendingDelete => PendingDelete is not null;
 
     public string DeleteQuestion =>
-        PendingDelete is null ? "" : $"Delete “{PendingDelete.Name}”? This cannot be undone.";
+        PendingDelete is null ? "" : $"Delete “{PendingDelete.Description}”? This cannot be undone.";
 
     partial void OnFilterTextChanged(string value) => _ = LoadRowsAsync();
 
@@ -93,7 +101,7 @@ public partial class AdminViewModel : ViewModelBase
         {
             await _labels.DeleteAsync(row.Id);
             Rows.Remove(row);
-            StatusMessage = $"Deleted “{row.Name}”.";
+            StatusMessage = $"Deleted “{row.Description}”.";
         }
         catch (Exception)
         {
@@ -109,21 +117,89 @@ public partial class AdminViewModel : ViewModelBase
     [RelayCommand]
     private void Lock() => _navigator.GoTo<ScanViewModel>();
 
-    // These buttons are in the design, but the features behind them are not built yet.
     [RelayCommand]
-    private void Restore() => StatusMessage = "Restoring from a backup is not built yet.";
+    private async Task RestoreAsync()
+    {
+	    StatusMessage = "";
+	    var file =
+		    await _fileDialogs.PickOpenFileAsync("", _settingStore.BackupFolder ?? "", "SQLite Database", "*.db");
+
+	    if ( file is null )
+	    {
+		    return;
+	    }
+
+	    try
+	    {
+		    await _backup.RestoreNowAsync(file);
+		    await LoadRowsAsync();
+		    RefreshBackup();
+		    StatusMessage = "Restored from backup!";
+		    
+	    }
+	    catch ( Exception e)
+	    {
+		    Console.WriteLine(e);
+		    StatusMessage = "Something went wrong.";
+	    }
+    }
 
     [RelayCommand]
-    private void Export() => StatusMessage = "Exporting to a spreadsheet is not built yet.";
+    private async Task ExportAsync()
+    {
+	    StatusMessage = "";
+	    var path = await _fileDialogs.PickSaveFileAsync(
+		    "Export label sheet", $"labels-{DateTime.Today:dd-MM-yyyy}", "Spreadsheet (Excel)", "*.xlsx");
+	    if (path is null)
+	    {
+		    return; // the user cancelled
+	    }
+
+	    try
+	    {
+		    await _export.ExportStocksAsync(path);
+		    StatusMessage = "Exported. You can open the file in Excel.";
+	    }
+	    catch (Exception e)
+	    {
+		    Console.WriteLine(e);
+		    StatusMessage = "The export did not work. Try another folder.";
+	    }
+    }
 
     [RelayCommand]
-    private void ChangePassword() => StatusMessage = "Changing the password is not built yet.";
+    private void ChangePassword() => _navigator.GoTo<ChangePasswordViewModel>();
+
+
+    public void ShowMessage(string message)
+    {
+	    StatusMessage = message;
+    }
 
     [RelayCommand]
-    private void ChooseBackupFolder() => StatusMessage = "Choosing the backup folder is not built yet.";
+    
+    private async Task ChooseBackupFolder()
+    {
+	    StatusMessage = "";
+	    var path = await _fileDialogs.PickFolderAsync("labelstock_backups", _settingStore.BackupFolder ?? "");
 
-    // ---- Helpers ----
+	    if ( path is null )
+	    {
+		    return; // cancelled
+	    }
 
+	    try
+	    {
+		    await _backup.SetBackupFolderAsync(path);
+		    StatusMessage = "Backup folder set to: " + path;
+	    }
+	    catch (Exception)
+	    {
+		    StatusMessage =  "Something went wrong.";
+	    }
+    }
+
+    
     private async Task LoadRowsAsync()
     {
         try
@@ -135,7 +211,7 @@ public partial class AdminViewModel : ViewModelBase
             {
                 Rows.Add(new LabelRowViewModel(
                     label,
-                    open: row => _navigator.GoTo<LabelDetailViewModel>().Start(row.Label),
+                    edit: row => _navigator.GoTo<EditLabelViewModel>().Start(row.Label),
                     delete: row => PendingDelete = row));
             }
         }

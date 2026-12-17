@@ -6,6 +6,10 @@ namespace LabelStock.Core.Data;
 public class LabelStockDbContext(DbContextOptions<LabelStockDbContext> options) : DbContext(options)
 {
 	public DbSet<StockEntry> StockEntries { get; set; }
+	
+	// Only for the `dotnet ef` tools. Passing empty options makes IsConfigured false,
+	// so OnConfiguring below supplies the design-time database.
+	public LabelStockDbContext() : this(new DbContextOptions<LabelStockDbContext>()) { }
     
 	// For migrations, for regular config, done in DependencyInjection.cs
 	protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

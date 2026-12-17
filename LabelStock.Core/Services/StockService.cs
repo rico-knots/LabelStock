@@ -2,7 +2,7 @@ using LabelStock.Core.Data;
 
 namespace LabelStock.Core.Services;
 
-using LabelStock.Core.Abstractions;
+using Abstractions;
 using Microsoft.EntityFrameworkCore;
 
 public class StockService(IDbContextFactory<LabelStockDbContext> dbFactory) : IStockService

@@ -20,6 +20,9 @@
         <DataTemplate DataType="vm:LabelDetailViewModel">
             <views:LabelDetailView />
         </DataTemplate>
+	    <DataTemplate DataType="vm:EditLabelViewModel">
+		    <views:EditLabelView />
+	    </DataTemplate>
         <DataTemplate DataType="vm:NewLabelViewModel">
             <views:NewLabelView />
         </DataTemplate>
@@ -31,6 +34,9 @@
         </DataTemplate>
         <DataTemplate DataType="vm:AdminViewModel">
             <views:AdminView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ChangePasswordViewModel">
+	        <views:ChangePasswordView />
         </DataTemplate>
     </Window.DataTemplates>
 

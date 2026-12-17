@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LabelStock.Desktop.ViewModels"
+             x:Class="LabelStock.Desktop.Views.LabelFormFields"
+             x:DataType="vm:LabelFormViewModelBase">
+
+    <!-- The fields shared by "New label" and "Edit label". -->
+    <StackPanel Spacing="28">
+
+        <!-- ID and barcode: only one of the two has to be filled in -->
+        <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,20,*">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="label" Text="ID" />
+                    <TextBox x:Name="IdBox" Classes="field"
+                             Text="{Binding LabelId}"
+                             MaxLength="50"
+                             PlaceholderText="For example 1042" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="10">
+                    <TextBlock Classes="label" Text="Barcode" />
+                    <TextBox x:Name="BarcodeBox" Classes="field"
+                             Text="{Binding Barcode}"
+                             MaxLength="120"
+                             PlaceholderText="Scan or type" />
+                </StackPanel>
+            </Grid>
+            <TextBlock Classes="hint" Text="Fill in at least one of these two." />
+        </StackPanel>
+
+        <StackPanel Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Classes="label" Text="Description" />
+                <Border Background="{DynamicResource AmberTintBrush}" CornerRadius="999" Padding="10,2"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="Required" FontSize="14" FontWeight="Bold"
+                               Foreground="{DynamicResource AmberInkBrush}" />
+                </Border>
+            </StackPanel>
+            <TextBox x:Name="DescriptionBox" Classes="field"
+                     Text="{Binding Description}"
+                             MaxLength="50"
+                     PlaceholderText="For example Gala apples" />
+        </StackPanel>
+
+        <StackPanel Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Classes="label" Text="Customer" />
+                <Border Background="{DynamicResource AmberTintBrush}" CornerRadius="999" Padding="10,2"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="Required" FontSize="14" FontWeight="Bold"
+                               Foreground="{DynamicResource AmberInkBrush}" />
+                </Border>
+            </StackPanel>
+            <TextBox Classes="field"
+                     Text="{Binding Customer}"
+                             MaxLength="50"
+                     PlaceholderText="For example Fresh Market BV" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,20,*">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="label" Text="Stock" />
+                <TextBox Classes="field" Text="{Binding StockText}" PlaceholderText="0" />
+                <TextBlock Classes="hint" Text="How many are in stock right now" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Classes="label" Text="Units per box" />
+                    <Border Background="{DynamicResource AmberTintBrush}" CornerRadius="999" Padding="10,2"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="Required" FontSize="14" FontWeight="Bold"
+                                   Foreground="{DynamicResource AmberInkBrush}" />
+                    </Border>
+                </StackPanel>
+                <TextBox Classes="field" Text="{Binding BoxUnitsText}" PlaceholderText="For example 10" />
+                <TextBlock Classes="hint" Text="How many are in one full box" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Classes="error" Text="{Binding Error}"
+                   IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+</UserControl>

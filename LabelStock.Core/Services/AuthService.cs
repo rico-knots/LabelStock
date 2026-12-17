@@ -14,6 +14,24 @@ public sealed class AuthService(AppSettings settings) : IAuthService
 		return !string.IsNullOrWhiteSpace(storedHash);
 	}
 
+
+	public async Task<bool> ChangePasswordAsync(string oldPassword, string newPassword)
+	{
+		if ( String.IsNullOrWhiteSpace(oldPassword) || String.IsNullOrWhiteSpace(newPassword) )
+			return false;
+		
+		if ( await PasswordExistsAsync() && await VerifyPasswordAsync(oldPassword) )
+		{
+			await SetPasswordAsync(newPassword);
+			return true;
+		}
+		else
+		{
+			return false;
+		}
+	}
+
+
 	public async Task<bool> VerifyPasswordAsync(string password)
 	{
 		if (string.IsNullOrWhiteSpace(password))
@@ -25,7 +43,6 @@ public sealed class AuthService(AppSettings settings) : IAuthService
 
 		var result = _hasher.VerifyHashedPassword(null!, storedHash, password);
 
-		// Optional: automatically upgrade the stored hash if .NET's default iteration count increases
 		if (result == PasswordVerificationResult.SuccessRehashNeeded)
 		{
 			await SetPasswordAsync(password);

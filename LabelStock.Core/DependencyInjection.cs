@@ -17,8 +17,11 @@ public static class DependencyInjection
         services.AddDbContextFactory<LabelStockDbContext>(options =>
 	        options.UseSqlite($"Data Source={settings.DatabaseFile}"));
         
+        services.AddSingleton<IAuthService, AuthService>();
         services.AddSingleton<ILabelService, LabelService>();
         services.AddSingleton<IStockService, StockService>();
-        services.AddSingleton<IAuthService, AuthService>();
+        services.AddSingleton<IExportService, ExportService>();
+        services.AddSingleton<IBackupService, BackupService>();
+        services.AddSingleton<ISettingStore, JsonSettingsStore>();
     }
 }

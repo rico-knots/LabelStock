@@ -2,9 +2,8 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using LabelStock.Core;
-using LabelStock.Core.Abstractions;
 using LabelStock.Core.Data;
-using LabelStock.Desktop.Demo;
+using LabelStock.Dektop.Services;
 using LabelStock.Desktop.Services;
 using LabelStock.Desktop.ViewModels;
 using LabelStock.Desktop.Views;
@@ -46,26 +45,19 @@ public partial class App : Application
     {
         var services = new ServiceCollection();
 
-        // ---- Data and logic ----
-        // These are in-memory demo versions so the screens work before the database exists.
-        // When the real services exist in LabelStock.Core, replace this block with services.AddCore().
-        services.AddSingleton<DemoStore>();
-        /*services.AddSingleton<ILabelService, DemoLabelService>();*/
-        /*services.AddSingleton<IStockService, DemoStockService>();*/
-        /*services.AddSingleton<IAuthService, DemoAuthService>();*/
-        services.AddSingleton<IBackupService, DemoBackupService>();
-        
+        services.AddSingleton<IFileDialogService,  FileDialogService>();
         services.AddCoreServices();
 
-        // ---- UI ----
         services.AddSingleton<Navigator>();
         services.AddSingleton<MainWindowViewModel>();
         services.AddTransient<ScanViewModel>();
+        services.AddTransient<EditLabelViewModel>();
         services.AddTransient<LabelDetailViewModel>();
         services.AddTransient<NewLabelViewModel>();
         services.AddTransient<AdminLoginViewModel>();
         services.AddTransient<SetAdminPasswordViewModel>();
         services.AddTransient<AdminViewModel>();
+        services.AddTransient<ChangePasswordViewModel>();
 
         return services.BuildServiceProvider();
     }

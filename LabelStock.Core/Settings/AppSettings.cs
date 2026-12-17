@@ -8,6 +8,4 @@ public sealed class AppSettings
 
 	public string DatabaseFile { get; } = Path.Combine(AppDataDirectory, "labelstock.db");
 	public string PasswordFile { get; } = Path.Combine(AppDataDirectory, "admin.hash");
-
-	public string? BackupDirectory { get; set; }
 }

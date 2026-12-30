@@ -1,0 +1,48 @@
+name: Build Executables
+
+on:
+    push:
+        branches: [ main ]
+    workflow_dispatch:
+
+jobs:
+    build:
+        name: Build for ${{ matrix.os }} (${{ matrix.rid }})
+        runs-on: ${{ matrix.os }}
+        
+        strategy:
+            matrix:
+                include:
+                    - os: windows-latest
+                      rid: win-x64
+                      artifact-name: windows-build
+                    - os: ubuntu-latest
+                      rid: linux-x64
+                      artifact-name: linux-build
+        
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup .NET
+              uses: actions/setup-dotnet@v4
+              with:
+                  dotnet-version: '9.0.x' # Change to match your project (e.g., 8.0.x)
+
+            - name: Restore dependencies
+              run: dotnet restore
+
+            - name: Publish single-file executable
+              run: >
+                  dotnet publish -c Release -r ${{ matrix.rid }}
+                  --self-contained true
+                  -p:PublishSingleFile=true
+                  -p:IncludeNativeLibrariesForSelfExtract=true
+                  -p:DebugType=embedded
+                  -o ./publish
+
+            - name: Upload executable artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: ${{ matrix.artifact-name }}
+                  path: ./publish

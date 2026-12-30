@@ -11,14 +11,15 @@ jobs:
         runs-on: ${{ matrix.os }}
         
         strategy:
+            fail-fast: false
             matrix:
                 include:
                     - os: windows-latest
                       rid: win-x64
-                      artifact-name: windows-build
+                      artifact-name: labelstock-windows
                     - os: ubuntu-latest
                       rid: linux-x64
-                      artifact-name: linux-build
+                      artifact-name: labelstock-linux
         
         steps:
             - name: Checkout repository
@@ -27,18 +28,20 @@ jobs:
             - name: Setup .NET
               uses: actions/setup-dotnet@v4
               with:
-                  dotnet-version: '9.0.x' # Change to match your project (e.g., 8.0.x)
+                  dotnet-version: '10.0.x'
 
             - name: Restore dependencies
-              run: dotnet restore
+              run: dotnet restore LabelStock.Desktop/LabelStock.Desktop.csproj
 
             - name: Publish single-file executable
               run: >
-                  dotnet publish -c Release -r ${{ matrix.rid }}
+                  dotnet publish LabelStock.Desktop/LabelStock.Desktop.csproj
+                  -c Release -r ${{ matrix.rid }}
                   --self-contained true
                   -p:PublishSingleFile=true
                   -p:IncludeNativeLibrariesForSelfExtract=true
                   -p:DebugType=embedded
+                  --no-restore
                   -o ./publish
 
             - name: Upload executable artifact

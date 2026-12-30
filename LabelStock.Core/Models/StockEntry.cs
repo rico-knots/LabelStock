@@ -1,16 +1,15 @@
 using System.ComponentModel.DataAnnotations;
-using Foolproof;
 
 namespace LabelStock.Core.Models;
 
-public class StockEntry
+public class StockEntry : IValidatableObject
 {
 	public int Id { get; set; }
 	
-	[RequiredIf("Barcode", null), StringLength(50)]
+	[StringLength(50)]
 	public string? LabelId { get; set; }
 	
-	[RequiredIf("LabelId", null), StringLength(120)]
+	[StringLength(120)]
 	public string? Barcode { get; set; }
 	
 	[Required, StringLength(50)]
@@ -36,5 +35,15 @@ public class StockEntry
         Stock = stock;
         BoxUnits = boxUnits;
         Locked = locked;
+    }
+    
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+	    if (string.IsNullOrWhiteSpace(LabelId) && string.IsNullOrWhiteSpace(Barcode))
+	    {
+		    yield return new ValidationResult(
+			    "Either LabelId or Barcode must be provided.",
+			    new[] { nameof(LabelId), nameof(Barcode) });
+	    }
     }
 }

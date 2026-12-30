@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LabelStock.Core.Services;
 
-public class BackupService(IDbContextFactory<LabelStockDbContext> dbFactory, ISettingStore settings) : IBackupService
+public class BackupService(IDbContextFactory<LabelStockDbContext> dbFactory, ISettingStore settings) : IBackupService, IDisposable
 {
 	private const string Prefix = "labelstock-";
 	private const string SafetyPrefix = "before-restore-";
@@ -21,8 +21,6 @@ public class BackupService(IDbContextFactory<LabelStockDbContext> dbFactory, ISe
 	public BackupStatus Status { get; private set; } = ReadStatusFromDisk(settings.BackupFolder);
 
 	public event EventHandler? StatusChanged;
-
-	// ---------------- Backup ----------------
 
 	public async Task BackupNowAsync(CancellationToken ct = default)
 	{
@@ -56,7 +54,7 @@ public class BackupService(IDbContextFactory<LabelStockDbContext> dbFactory, ISe
 		{
 			SetStatus(new BackupStatus(false, Status.LastSuccess,
 				ex is InvalidOperationException ? ex.Message : "The backup did not work"));
-			throw;   // the admin screen shows its own message
+			throw;
 		}
 		finally
 		{
@@ -67,8 +65,6 @@ public class BackupService(IDbContextFactory<LabelStockDbContext> dbFactory, ISe
 			_gate.Release();
 		}
 	}
-
-	// ---------------- Restore ----------------
 
 	public async Task RestoreNowAsync(string backupFile, CancellationToken ct = default)
 	{
@@ -114,15 +110,11 @@ public class BackupService(IDbContextFactory<LabelStockDbContext> dbFactory, ISe
 		}
 	}
 
-	// ---------------- Settings ----------------
-
 	public async Task SetBackupFolderAsync(string folder)
 	{
 		await settings.SetbackupFolderAsync(folder);
 		SetStatus(ReadStatusFromDisk(folder));
 	}
-
-	// ---------------- Schedule ----------------
 
 	public async Task RunScheduleAsync(CancellationToken ct)
 	{
@@ -140,9 +132,7 @@ public class BackupService(IDbContextFactory<LabelStockDbContext> dbFactory, ISe
 		}
 		while (await timer.WaitForNextTickAsync(ct));
 	}
-
-	// ---------------- Helpers ----------------
-
+	
 	private void SetStatus(BackupStatus status)
 	{
 		if (status == Status)
@@ -246,5 +236,11 @@ public class BackupService(IDbContextFactory<LabelStockDbContext> dbFactory, ISe
 		{
 			throw new InvalidOperationException("This is not a LabelStock backup.");
 		}
+	}
+	
+	public void Dispose()
+	{
+		_gate.Dispose();
+		GC.SuppressFinalize(this);
 	}
 }

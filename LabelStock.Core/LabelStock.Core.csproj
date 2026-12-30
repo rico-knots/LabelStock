@@ -8,14 +8,12 @@
 
     <ItemGroup>
       <PackageReference Include="ClosedXML" Version="0.105.1" />
-      <PackageReference Include="Excel" Version="1.0.0" />
-      <PackageReference Include="Foolproof" Version="0.9.4518" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
       <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
-      <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="11.0.0" />
+      <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="11.0.1" />
     </ItemGroup>
 
     <ItemGroup>

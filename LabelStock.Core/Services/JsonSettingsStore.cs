@@ -37,7 +37,7 @@ public sealed class JsonSettingsStore : ISettingStore
 				? JsonSerializer.Deserialize<Data>(File.ReadAllText(_file)) ?? new Data(null)
 				: new Data(null);
 		}
-		catch ( Exception e )
+		catch (Exception)
 		{
 			return new Data(null);
 		}

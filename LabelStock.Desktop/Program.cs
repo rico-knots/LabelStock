@@ -1,17 +1,37 @@
 ﻿using Avalonia;
+using LabelStock.Core.Settings;
 
 namespace LabelStock.Desktop;
 
 sealed class Program
 {
-    // Initialization code. Don't use any Avalonia, third-party APIs or any
-    // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
-    // yet and stuff might break.
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp()
-        .StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args)
+    {
+	    AppDomain.CurrentDomain.UnhandledException += (_, e) => LogCrash(e.ExceptionObject as Exception);
 
-    // Avalonia configuration, don't remove; also used by visual designer.
+	    try
+	    {
+		    throw new Exception("Pee and poo");
+		    BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+	    }
+	    catch (Exception ex)
+	    {
+		    LogCrash(ex);
+		    throw;
+	    }
+    }
+
+    private static void LogCrash(Exception? ex)
+    {
+	    try
+	    {
+		    File.AppendAllText(AppSettings.CrashLogFile, $"{DateTime.Now:O}{Environment.NewLine}{ex}{Environment.NewLine}{Environment.NewLine}");
+	    }
+	    catch (Exception)
+	    { }
+    }
+
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()

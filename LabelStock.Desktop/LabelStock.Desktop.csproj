@@ -29,6 +29,5 @@
 
     <ItemGroup>
       <ProjectReference Include="..\LabelStock.Core\LabelStock.Core.csproj" />
-      <ProjectReference Include="..\LabelStock.Tests\LabelStock.Tests.csproj" />
     </ItemGroup>
 </Project>

@@ -12,7 +12,6 @@ sealed class Program
 
 	    try
 	    {
-		    throw new Exception("Pee and poo");
 		    BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
 	    }
 	    catch (Exception ex)
